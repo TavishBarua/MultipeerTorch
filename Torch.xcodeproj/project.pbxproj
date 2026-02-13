@@ -18,6 +18,10 @@
 		AA0000010000000000000009 /* ControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000009 /* ControlsView.swift */; };
 		AA0000010000000000000010 /* PermissionsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000010 /* PermissionsManager.swift */; };
 		AA0000010000000000000011 /* HapticManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000011 /* HapticManager.swift */; };
+		AA0000010000000000000012 /* SyncMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000012 /* SyncMessage.swift */; };
+		AA0000010000000000000013 /* MultipeerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000013 /* MultipeerState.swift */; };
+		AA0000010000000000000014 /* MultipeerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000014 /* MultipeerManager.swift */; };
+		AA0000010000000000000015 /* MultiDeviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000015 /* MultiDeviceView.swift */; };
 		AA0000010000000000000020 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000020 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -34,6 +38,10 @@
 		AA0000020000000000000009 /* ControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsView.swift; sourceTree = "<group>"; };
 		AA0000020000000000000010 /* PermissionsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsManager.swift; sourceTree = "<group>"; };
 		AA0000020000000000000011 /* HapticManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticManager.swift; sourceTree = "<group>"; };
+		AA0000020000000000000012 /* SyncMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncMessage.swift; sourceTree = "<group>"; };
+		AA0000020000000000000013 /* MultipeerState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipeerState.swift; sourceTree = "<group>"; };
+		AA0000020000000000000014 /* MultipeerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipeerManager.swift; sourceTree = "<group>"; };
+		AA0000020000000000000015 /* MultiDeviceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiDeviceView.swift; sourceTree = "<group>"; };
 		AA0000020000000000000020 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA0000020000000000000030 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -85,6 +93,8 @@
 			children = (
 				AA0000020000000000000003 /* TorchMode.swift */,
 				AA0000020000000000000004 /* TorchState.swift */,
+				AA0000020000000000000012 /* SyncMessage.swift */,
+				AA0000020000000000000013 /* MultipeerState.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -94,6 +104,7 @@
 			children = (
 				AA0000020000000000000005 /* TorchManager.swift */,
 				AA0000020000000000000006 /* AudioBeatDetector.swift */,
+				AA0000020000000000000014 /* MultipeerManager.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -112,6 +123,7 @@
 				AA0000020000000000000002 /* ContentView.swift */,
 				AA0000020000000000000008 /* ModePickerView.swift */,
 				AA0000020000000000000009 /* ControlsView.swift */,
+				AA0000020000000000000015 /* MultiDeviceView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -205,6 +217,10 @@
 				AA0000010000000000000009 /* ControlsView.swift in Sources */,
 				AA0000010000000000000010 /* PermissionsManager.swift in Sources */,
 				AA0000010000000000000011 /* HapticManager.swift in Sources */,
+				AA0000010000000000000012 /* SyncMessage.swift in Sources */,
+				AA0000010000000000000013 /* MultipeerState.swift in Sources */,
+				AA0000010000000000000014 /* MultipeerManager.swift in Sources */,
+				AA0000010000000000000015 /* MultiDeviceView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

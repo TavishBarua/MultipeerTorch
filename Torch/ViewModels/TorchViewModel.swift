@@ -9,6 +9,7 @@ final class TorchViewModel: ObservableObject {
     private let torchManager = TorchManager()
     let beatDetector = AudioBeatDetector() // Exposed for UI to observe
     let permissionsManager = PermissionsManager()
+    let multipeerManager = MultipeerManager() // Exposed for UI to observe
 
     // UI State
     @Published var state = TorchState()
@@ -20,6 +21,7 @@ final class TorchViewModel: ObservableObject {
 
     init() {
         setupBeatDetection()
+        setupMultipeer()
         updateAvailability()
     }
 
@@ -28,8 +30,53 @@ final class TorchViewModel: ObservableObject {
     private func setupBeatDetection() {
         // Legacy callback - no longer used for flashing, but keep for compatibility
         beatDetector.onBeatDetected = { [weak self] in
-            // Could add haptic feedback here if desired
-            // HapticManager.shared.light()
+            guard let self = self else { return }
+            // Broadcast beat pulse to connected devices if leader
+            Task { @MainActor in
+                if self.multipeerManager.state.isLeader {
+                    self.multipeerManager.broadcastBeatPulse()
+                }
+            }
+        }
+    }
+
+    private func setupMultipeer() {
+        // Handle received state from leader
+        multipeerManager.onStateReceived = { [weak self] syncState in
+            guard let self = self else { return }
+            Task { @MainActor in
+                // Only followers apply received state
+                guard self.multipeerManager.state.isFollower else { return }
+
+                // Apply received state
+                self.state.brightness = syncState.brightness
+                self.state.strobeFrequency = syncState.strobeFrequency
+
+                // Mode change
+                if self.state.mode != syncState.mode {
+                    await self.setMode(syncState.mode, fromSync: true)
+                }
+
+                // Torch state
+                if syncState.isOn && !self.state.isOn {
+                    await self.turnOn(fromSync: true)
+                } else if !syncState.isOn && self.state.isOn {
+                    await self.turnOff(fromSync: true)
+                } else if syncState.isOn {
+                    // Update brightness if torch is already on
+                    await self.setBrightness(syncState.brightness, fromSync: true)
+                }
+            }
+        }
+
+        // Handle beat pulse from leader
+        multipeerManager.onBeatPulse = { [weak self] in
+            guard let self = self else { return }
+            Task { @MainActor in
+                // Flash on beat if in beat sync mode and follower
+                guard self.multipeerManager.state.isFollower && self.state.mode == .beatSync else { return }
+                // Beat pulse triggers already handled by beatDetector callback
+            }
         }
     }
 
@@ -61,7 +108,7 @@ final class TorchViewModel: ObservableObject {
         }
     }
 
-    func turnOn() async {
+    func turnOn(fromSync: Bool = false) async {
         guard state.canOperate else {
             if !state.permissionGranted {
                 await requestPermissions()
@@ -79,31 +126,46 @@ final class TorchViewModel: ObservableObject {
             // Start mode-specific engines
             await activateCurrentMode()
 
+            // Broadcast state if leader (and not from sync)
+            if !fromSync && multipeerManager.state.isLeader {
+                multipeerManager.broadcastTorchState(state)
+            }
+
         } catch {
             state.errorMessage = error.localizedDescription
             HapticManager.shared.error()
         }
     }
 
-    func turnOff() async {
+    func turnOff(fromSync: Bool = false) async {
         await torchManager.turnOff()
         state.isOn = false
 
         stopAllPatterns()
         HapticManager.shared.light()
+
+        // Broadcast state if leader (and not from sync)
+        if !fromSync && multipeerManager.state.isLeader {
+            multipeerManager.broadcastTorchState(state)
+        }
     }
 
-    func setBrightness(_ level: Float) async {
+    func setBrightness(_ level: Float, fromSync: Bool = false) async {
         state.brightness = level
 
         if state.isOn && state.mode == .normal {
             try? await torchManager.setBrightness(level)
         }
+
+        // Broadcast state if leader (and not from sync)
+        if !fromSync && multipeerManager.state.isLeader {
+            multipeerManager.broadcastTorchState(state)
+        }
     }
 
     // MARK: - Mode Control
 
-    func setMode(_ mode: TorchMode) async {
+    func setMode(_ mode: TorchMode, fromSync: Bool = false) async {
         let wasOn = state.isOn
         state.mode = mode
 
@@ -111,9 +173,14 @@ final class TorchViewModel: ObservableObject {
 
         // Restart if already on
         if wasOn {
-            await turnOff()
+            await turnOff(fromSync: fromSync)
             try? await Task.sleep(for: .milliseconds(50))
-            await turnOn()
+            await turnOn(fromSync: fromSync)
+        }
+
+        // Broadcast state if leader (and not from sync)
+        if !fromSync && multipeerManager.state.isLeader {
+            multipeerManager.broadcastTorchState(state)
         }
     }
 
@@ -125,6 +192,11 @@ final class TorchViewModel: ObservableObject {
             Task {
                 await activateCurrentMode()
             }
+        }
+
+        // Broadcast state if leader
+        if multipeerManager.state.isLeader {
+            multipeerManager.broadcastTorchState(state)
         }
     }
 

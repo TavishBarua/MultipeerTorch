@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var viewModel = TorchViewModel()
+    @State private var showingMultiDevice = false
 
     var body: some View {
         ZStack {
@@ -11,6 +12,28 @@ struct ContentView: View {
                 .animation(.easeInOut(duration: 0.3), value: viewModel.state.isOn)
 
             VStack(spacing: 40) {
+                // Multi-device button
+                HStack {
+                    Spacer()
+
+                    Button(action: { showingMultiDevice = true }) {
+                        HStack(spacing: 8) {
+                            Image(systemName: viewModel.multipeerManager.state.isEnabled ? "wifi.circle.fill" : "wifi.circle")
+                                .font(.title3)
+
+                            if viewModel.multipeerManager.state.hasConnectedPeers {
+                                Text("\(viewModel.multipeerManager.state.peerCount)")
+                                    .font(.caption.bold())
+                            }
+                        }
+                        .foregroundColor(viewModel.state.isOn ? .black : .white)
+                        .padding(12)
+                        .background((viewModel.state.isOn ? Color.black : Color.white).opacity(0.1))
+                        .cornerRadius(20)
+                    }
+                }
+                .padding(.horizontal)
+
                 Spacer()
 
                 // Main torch button
@@ -61,6 +84,12 @@ struct ContentView: View {
             .padding()
         }
         .preferredColorScheme(viewModel.state.isOn ? .light : .dark)
+        .sheet(isPresented: $showingMultiDevice) {
+            MultiDeviceView(
+                multipeerManager: viewModel.multipeerManager,
+                isOn: viewModel.state.isOn
+            )
+        }
         .task {
             // Request permissions on launch
             await viewModel.requestPermissions()
